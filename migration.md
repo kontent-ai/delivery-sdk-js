@@ -88,12 +88,14 @@ const secureClient = createDeliveryClient({
 | `defaultQueryConfig` (`usePreviewMode` / `useSecuredMode`) | Decided by `apiMode` at client creation                                                                |
 | `elementResolver`                                          | Removed: elements are returned as typed discriminated-union values, not remapped                       |
 | `linkedItemsReferenceHandler`                              | Removed: linked items are resolved onto `element.items` (see [Linked items](#linked-items--rich-text)) |
-| `proxy` / `basePreviewUrl`                                 | `baseUrl: { protocol, host }`; for a proxy, omit `apiMode` (custom mode, `deliveryApiKey` optional)    |
+| `proxy` (`baseUrl` / `basePreviewUrl`)                     | `baseUrl: { protocol, host }`; for a proxy, omit `apiMode` (custom mode, `deliveryApiKey` optional)    |
+| `proxy.advancedProxyUrlResolver`                           | Removed: route through a proxy with `baseUrl`, or a custom `httpService`                               |
 | `globalHeaders`                                            | `httpService: getDefaultHttpService({ requestHeaders })`, or per request via `config.customHeaders`    |
 | `defaultLanguage`                                          | Pass `query.language` per request                                                                      |
 | `retryStrategy`                                            | `httpService: getDefaultHttpService({ retryStrategy })`                                                |
 | `httpService`                                              | Still supported (`HttpService` from `@kontent-ai/core-sdk`)                                            |
 | `defaultQueryConfig.waitForLoadingNewContent`              | Per request: `headers: { "X-KC-Wait-For-Loading-New-Content": true }`                                  |
+| `defaultQueryConfig.customHeaders`                         | Per request: `config.customHeaders`, or `httpService: getDefaultHttpService({ requestHeaders })`       |
 | `assetsDomain` / `defaultRenditionPreset`                  | Removed                                                                                                |
 | `excludeArchivedItems`                                     | Removed                                                                                                |
 
@@ -179,6 +181,7 @@ type MySchema = DeliveryClientSchema<{
 	};
 }>;
 
+// Movie and Actor are defined in "Typed content models" below
 const client = createDeliveryClient<MySchema, Movie | Actor>({ apiMode: "public", environmentId: "..." });
 ```
 
@@ -204,7 +207,9 @@ passed as runtime values.
 > lists that workflow's step codenames, so `system.workflow_step` narrows once `system.workflow` is checked.
 
 > **Snippets (optional `snippets` map).** Each key is a content type snippet codename; its value maps the snippet's
-> element codenames (as they appear on items, `<snippet>__<element>`) to their element definitions.
+> element codenames (as they appear on items, `<snippet>__<element>`) to their element definitions. Model a snippet's
+> elements with `SnippetOf<MySchema, "movie" | "article", {...}>` and add them to each item model with
+> `& Seo["elements"]`.
 
 > **Item union (second type argument).** Pass the union of your item models as the second type argument. Content
 > item responses (`items`, `item`, `modular_content`) are typed as this union, replacing v16's `items<Movie>()`.
@@ -366,6 +371,7 @@ console.log(response?.payload.items);
 | `.orderByAscending(x)` / `.orderByDescending(x)` / `.orderParameter(x, dir)` | `query.order: "<x>[asc]"` / `query.order: "<x>[desc]"`                                                     |
 | `.withHeaders([...])`                                                        | `config: { customHeaders: [...] }`                                                                         |
 | `.queryConfig({ waitForLoadingNewContent: true })`                           | `headers: { "X-KC-Wait-For-Loading-New-Content": true }`                                                   |
+| `.queryConfig({ cancelToken })`                                              | `config: { abortSignal }` (from an `AbortController`; a cancelled request fails with reason `aborted`)     |
 | `.withParameter()` / `.withCustomParameter()`                                | No generic equivalent: use `query`, or a raw-string filter (`"system.*[op]=..."` / `"elements.*[op]=..."`) |
 
 ### Execution methods
@@ -375,7 +381,7 @@ console.log(response?.payload.items);
 | `.toPromise()`    | `.fetchSafe()` (single) / `.fetchPageSafe()` (paged) | Returns `{ success, response, error }`, never throws |
 | `.toPromise()`    | `.fetch()` / `.fetchPage()`                          | Throws on error                                      |
 | `.toAllPromise()` | `.fetchAllPagesSafe()`                               | All pages, returns `{ success, responses, error }`   |
-| `.toAllPromise()` | `.fetchAllPages()`                                   | All pages, throws on error                           |
+| `.toAllPromise()` | `.fetchAllPages()`                                   | All pages as `{ responses }`, throws on error        |
 | (none)            | `.pages()` / `.pagesSafe()`                          | Async iterators over pages                           |
 
 ---
@@ -513,6 +519,7 @@ for (const item of response?.payload.items ?? []) {
 ```
 
 > TypeScript can't narrow an item by the nested `item.system.type === "movie"` check, so use `isContentItemOfType`.
+> It also takes an array: `isContentItemOfType(item, ["movie", "actor"])`.
 
 The per-type guards generated by older model generator versions (`isMovieType`, later `isMovieItem`) are no longer
 generated: use `isContentItemOfType(item, "movie")`. Snippet guards (`isSeoSnippet`) are replaced by

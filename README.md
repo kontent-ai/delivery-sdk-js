@@ -103,8 +103,8 @@ Every query offers two execution styles:
 
 - **Safe** (`fetchSafe` / `fetchPageSafe` / `fetchAllPagesSafe` / `pagesSafe`): never throws; returns
   `{ success, response, error }` (`{ success, responses, error }` for `fetchAllPagesSafe`).
-- **Throwing** (`fetch` / `fetchPage` / `fetchAllPages` / `pages`): returns the response directly and
-  throws a `DeliverySdkError` on failure.
+- **Throwing** (`fetch` / `fetchPage` / `fetchAllPages` / `pages`): returns the response directly
+  (`{ responses }` for `fetchAllPages`) and throws a `DeliverySdkError` on failure.
 
 ```typescript
 import { isDeliverySdkError } from "@kontent-ai/delivery-sdk";
@@ -212,7 +212,13 @@ We recommend generating both with [`@kontent-ai/model-generator`](https://github
 rather than writing them by hand.
 
 ```typescript
-import { createDeliveryClient, type ContentItemOf, type DeliveryClientSchema, type Elements } from "@kontent-ai/delivery-sdk";
+import {
+	createDeliveryClient,
+	type ContentItemOf,
+	type DeliveryClientSchema,
+	type Elements,
+	type SnippetOf,
+} from "@kontent-ai/delivery-sdk";
 
 type MySchema = DeliveryClientSchema<{
 	readonly languageCodenames: readonly ["en-US"];
@@ -231,9 +237,14 @@ type MySchema = DeliveryClientSchema<{
 			readonly first_name: { readonly type: "text" };
 		};
 	};
+	readonly snippets: {
+		readonly seo: { readonly seo__title: { readonly type: "text" } };
+	};
 }>;
 
 type Actor = ContentItemOf<MySchema, "actor", { readonly first_name: Elements.Text }>;
+
+type Seo = SnippetOf<MySchema, "movie", { readonly seo__title: Elements.Text }>;
 
 type Movie = ContentItemOf<
 	MySchema,
@@ -243,8 +254,7 @@ type Movie = ContentItemOf<
 		readonly rating: Elements.Number;
 		readonly stars: Elements.LinkedItems<Actor>;
 		readonly genre: Elements.Taxonomy<"action" | "comedy", "genre">;
-		readonly seo__title: Elements.Text;
-	}
+	} & Seo["elements"]
 >;
 
 type MyItem = Movie | Actor;
@@ -253,16 +263,37 @@ const client = createDeliveryClient<MySchema, MyItem>({ apiMode: "public", envir
 ```
 
 Codenames are checked at compile time. `ContentItemOf` also checks the element models against the schema: an unknown
-element codename, a wrong element type (e.g. `Elements.Number` for a text element), an undeclared multiple choice option
+element codename, a wrong element type (e.g. `Elements.Number` for a text element), an undeclared multiple choice option,
 a term of another taxonomy, or linked items of a content type not in `allowedContentTypes` (e.g.
 `Elements.LinkedItems<Movie>` for `stars`) is a compile error. Linked items are resolved onto each element's `items`
 array (e.g. `movie.elements.stars.items` is `Actor[]`).
+
+Snippet elements are listed under each content type that uses the snippet (as `<snippet>__<element>`) and, optionally,
+in the `snippets` map. `SnippetOf` models a snippet's elements once (checked against every content type passed to it,
+e.g. `"movie" | "article"`); add them to each item model with `& Seo["elements"]`.
 
 Other responses are narrowed too: `fetchTaxonomy` and `listTaxonomies` type term codenames per taxonomy,
 `fetchContentType` keeps the codename of the requested type and keys `elements` by its element codenames,
 `fetchContentType` and `fetchContentTypeElement` narrow each element definition to the schema (the element `type`,
 multiple choice `options[].codename` and the `taxonomy_group` of taxonomy elements), and `system.workflow_step`
 narrows once `system.workflow` is checked.
+
+### Type helpers
+
+Codename helper types derive codename unions from your schema, e.g. for function parameters or component props:
+`LanguageCodenameOf`, `CollectionCodenameOf`, `ContentTypeCodenameOf`, `ElementCodenamesOf`, `AllElementCodenamesOf`,
+`TaxonomyCodenameOf`, `TaxonomyTermCodenamesOf`, `WorkflowCodenameOf`, `WorkflowStepCodenameOf`, `SnippetCodenameOf`
+and `SnippetElementCodenamesOf`.
+
+```typescript
+import type { ContentTypeCodenameOf, LanguageCodenameOf } from "@kontent-ai/delivery-sdk";
+
+type MyContentType = ContentTypeCodenameOf<MySchema>; // "movie" | "actor"
+type MyLanguage = LanguageCodenameOf<MySchema>; // "en-US"
+```
+
+Every query also exports a response type for annotating results (e.g. `ListContentItemsResponse`,
+`FetchTaxonomyResponse`).
 
 ## Filters
 
@@ -327,8 +358,9 @@ const movies = response?.payload.items; // readonly Movie[]
 of the taxonomy used by that type's element), and `system.type` filters accept only the selected types. To type a
 filter array for a scoped query, pass the content types to `ContentItemFilter<MySchema, "movie">`.
 
-When a response holds items of several types, narrow each item with `isContentItemOfType`. (TypeScript can't narrow
-an item by the nested `item.system.type === "movie"` check, so use the guard instead.)
+When a response holds items of several types, narrow each item with `isContentItemOfType`. It also takes an array,
+e.g. `isContentItemOfType(item, ["movie", "actor"])`. (TypeScript can't narrow an item by the nested
+`item.system.type === "movie"` check, so use the guard instead.)
 
 ```typescript
 import { isContentItemOfType } from "@kontent-ai/delivery-sdk";
@@ -399,6 +431,17 @@ const rawItems = await client.listContentItems().raw({ schema: listContentItemsS
 
 Zod is only loaded when you import the `schemas` subpath, so it is not part of your bundle unless you
 validate with it. A failed validation returns a `schemaMismatch` error with the validation `issues`.
+
+`config.schema` also accepts a lazy `() => Promise<schema>` factory, so the schema code is only loaded when the
+query runs:
+
+```typescript
+await client
+	.listLanguages({
+		config: { schema: () => import("@kontent-ai/delivery-sdk/schemas").then((m) => m.listLanguagesSchema<MySchema>()) },
+	})
+	.fetchPage();
+```
 
 The schemas can also be used on their own, e.g. to parse stored JSON:
 
