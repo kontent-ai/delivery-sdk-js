@@ -45,7 +45,7 @@ export function createDeliveryPagedByUrlQuery<TPayload extends PaginationPayload
 		...getSharedRequestData<TPayload>({ config, endpoint, schema, request }),
 		getNextPageData: getNextPageByUrl(),
 		mapPagingExtraResponseProps: (responses) => ({
-			nextPageUrl: getNextPageUrl(responses.at(-1)?.payload),
+			nextPageUrl: getNextPageUrl(responses.at(-1)),
 		}),
 		mapMetadata: () => ({}),
 	});

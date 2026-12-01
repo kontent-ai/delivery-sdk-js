@@ -1,4 +1,4 @@
-import type { JsonValue } from "@kontent-ai/core-sdk";
+import { getDefaultHttpAdapter, getDefaultHttpService, type JsonValue } from "@kontent-ai/core-sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DeliveryClientConfig } from "../../../lib/models/core.models.js";
 import type { Filter } from "../../../lib/models/filter.models.js";
@@ -96,7 +96,7 @@ describe("createDeliveryPagedByUrlQuery — nextPageUrl in fetchAllPagesSafe res
 	});
 
 	it("nextPageUrl equals the next_page value of the last fetched page", async () => {
-		const expectedUrl = "https://deliver.kontent.ai/next-page";
+		const expectedUrl = `https://deliver.kontent.ai/${unitEnvironmentId}/items?skip=10&limit=10`;
 		stubFetchWithJsonResponse({ jsonResponse: paginationPayload(expectedUrl), statusCode: 200 });
 
 		const { success, nextPageUrl } = await createDeliveryPagedByUrlQuery({
@@ -131,7 +131,7 @@ describe("createDeliveryPagedByUrlQuery — nextPageUrl in fetchAllPages result"
 	});
 
 	it("nextPageUrl equals the next_page value of the last fetched page", async () => {
-		const expectedUrl = "https://deliver.kontent.ai/next-page";
+		const expectedUrl = `https://deliver.kontent.ai/${unitEnvironmentId}/items?skip=10&limit=10`;
 		stubFetchWithJsonResponse({ jsonResponse: paginationPayload(expectedUrl), statusCode: 200 });
 
 		const { nextPageUrl } = await createDeliveryPagedByUrlQuery({
@@ -155,5 +155,43 @@ describe("createDeliveryPagedByUrlQuery — nextPageUrl in fetchAllPages result"
 		}).fetchAllPages();
 
 		expect(nextPageUrl).toBeUndefined();
+	});
+});
+
+describe("createDeliveryPagedByUrlQuery - custom host (proxy)", () => {
+	afterEach(() => {
+		vi.resetAllMocks();
+	});
+
+	it("fetches the next pages through the custom host instead of the host in next_page", async () => {
+		stubFetchWithJsonResponse({
+			jsonResponse: paginationPayload(`https://deliver.kontent.ai/${unitEnvironmentId}/items?skip=10&limit=10`),
+			statusCode: 200,
+		});
+
+		const requestedUrls: string[] = [];
+		const { success } = await createDeliveryPagedByUrlQuery({
+			config: {
+				environmentId: unitEnvironmentId,
+				baseUrl: { protocol: "https", host: "proxy.example.com/api" },
+				httpService: getDefaultHttpService({
+					adapter: {
+						executeRequest: async (options) => {
+							requestedUrls.push(options.url.toString());
+							return await getDefaultHttpAdapter().executeRequest(options);
+						},
+					},
+				}),
+			},
+			request: undefined,
+			schema: async () => paginationSchema,
+			endpoint: "items",
+		}).fetchAllPagesSafe({ maxPagesCount: 2 });
+
+		expect(success).toBeTruthy();
+		expect(requestedUrls).toEqual([
+			`https://proxy.example.com/api/${unitEnvironmentId}/items`,
+			`https://proxy.example.com/api/${unitEnvironmentId}/items?skip=10&limit=10`,
+		]);
 	});
 });
