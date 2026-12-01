@@ -2,6 +2,7 @@
 *
 # And allow following
 !/dist/**
+!/lib/**
 !package.json
 !.npmignore
 !README.md

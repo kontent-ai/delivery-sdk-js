@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { DeliveryClientSchema } from "../../../lib/models/core.models.js";
 import {
 	contentItemSchemaExtended,
-	contentItemSystemWithCodename,
+	contentItemSystemWithCodenameSchema,
 } from "../../../lib/queries/content-items/schemas/content-item.schemas.js";
 import { elementDef } from "../../../lib/queries/content-items/schemas/element.schemas.js";
 import { getFakeUuid } from "../../utils/test.utils.js";
@@ -17,9 +17,9 @@ type TestSchema = DeliveryClientSchema<{
 	readonly workflows: { readonly default: readonly ["published"] };
 }>;
 
-describe("contentItemSystemWithCodename", () => {
+describe("contentItemSystemWithCodenameSchema", () => {
 	it("parses a system payload whose type matches the literal codename", () => {
-		const result = contentItemSystemWithCodename<TestSchema, "movie">("movie").safeParse({
+		const result = contentItemSystemWithCodenameSchema<TestSchema, "movie">("movie").safeParse({
 			id: getFakeUuid(),
 			name: "The Dark Knight",
 			codename: "the_dark_knight",

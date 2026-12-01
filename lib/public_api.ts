@@ -21,8 +21,10 @@ export type {
 	DeliveryClientSchema,
 	DeliveryElementSchema,
 	DeliveryElementType,
+	DeliveryFetchQuery,
 	DeliveryMetadata,
 	DeliveryMetadataWithToken,
+	DeliveryPagedFetchQuery,
 	WaitForLoadingNewContentHeaderName,
 } from "./models/core.models.js";
 export { DeliverySdkError, deliverySdkErrorBrands } from "./models/error.models.js";
@@ -52,6 +54,7 @@ export type {
 	RawQueryOptions,
 	SystemOrderQueryParam,
 } from "./models/request.models.js";
+export type { DeliveryResponse } from "./models/response.models.js";
 export type {
 	FetchContentItemQuery,
 	FetchContentItemQueryRequest,

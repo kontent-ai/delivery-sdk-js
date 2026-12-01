@@ -22,7 +22,12 @@ npm install @kontent-ai/delivery-sdk
 pnpm add @kontent-ai/delivery-sdk
 ```
 
-Requires Node.js ≥ 24.
+### Requirements
+
+- Node.js ≥ 24
+- ESM only: import the package with `import`, not `require`
+- TypeScript ≥ 5.4 with `strict` (or at least `strictNullChecks`) enabled. The response types are inferred from Zod
+  schemas, which need strict null checks to produce correct types.
 
 ## Quick start
 

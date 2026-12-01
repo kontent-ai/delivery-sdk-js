@@ -22,7 +22,7 @@ import type {
 	contentItemSchema,
 	contentItemSchemaExtended,
 	contentItemSystemSchema,
-	contentItemSystemWithCodename,
+	contentItemSystemWithCodenameSchema,
 	fetchContentItemSchema,
 	fetchContentItemSchemaExtended,
 	itemsFeedSchema,
@@ -45,7 +45,7 @@ type WorkflowSystemProperties<TSchema extends DeliveryClientSchema> = {
 }[WorkflowCodenameOf<TSchema>];
 
 export type ContentItemSystem<TSchema extends DeliveryClientSchema, TTypeCodename extends ContentTypeCodenameOf<TSchema>> = Omit<
-	z.infer<ReturnType<typeof contentItemSystemWithCodename<TSchema, TTypeCodename>>>,
+	z.infer<ReturnType<typeof contentItemSystemWithCodenameSchema<TSchema, TTypeCodename>>>,
 	"workflow" | "workflow_step"
 > &
 	WorkflowSystemProperties<TSchema>;

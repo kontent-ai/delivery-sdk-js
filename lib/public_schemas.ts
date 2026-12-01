@@ -3,7 +3,7 @@ export {
 	contentItemSchema,
 	contentItemSchemaExtended,
 	contentItemSystemSchema,
-	contentItemSystemWithCodename,
+	contentItemSystemWithCodenameSchema,
 	fetchContentItemSchema,
 	fetchContentItemSchemaExtended,
 	itemsFeedSchema,
@@ -20,6 +20,7 @@ export {
 	elementDef,
 } from "./queries/content-items/schemas/element.schemas.js";
 export {
+	contentTypeAnyElementSchema,
 	contentTypeElementSchema,
 	contentTypeSchema,
 	listContentTypesSchema,

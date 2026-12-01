@@ -36,7 +36,10 @@ export const contentItemSchema = <TSchema extends DeliveryClientSchema>() =>
 		}),
 	);
 
-export const contentItemSystemWithCodename = <TSchema extends DeliveryClientSchema, TTypeCodename extends ContentTypeCodenameOf<TSchema>>(
+export const contentItemSystemWithCodenameSchema = <
+	TSchema extends DeliveryClientSchema,
+	TTypeCodename extends ContentTypeCodenameOf<TSchema>,
+>(
 	type: TTypeCodename,
 ) =>
 	z.readonly(

@@ -5,6 +5,10 @@
 		"type": "git",
 		"url": "https://github.com/kontent-ai/delivery-sdk-js"
 	},
+	"homepage": "https://github.com/kontent-ai/delivery-sdk-js#readme",
+	"bugs": {
+		"url": "https://github.com/kontent-ai/delivery-sdk-js/issues"
+	},
 	"private": false,
 	"author": "richard sustek",
 	"license": "MIT",
@@ -31,7 +35,8 @@
 		"./schemas": {
 			"types": "./dist/public_schemas.d.ts",
 			"default": "./dist/public_schemas.js"
-		}
+		},
+		"./package.json": "./package.json"
 	},
 	"types": "./dist/public_api.d.ts",
 	"type": "module",
