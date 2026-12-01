@@ -218,16 +218,16 @@ function getRequestHeaders(request: AnyDeliveryRequest | undefined): readonly He
 	}
 
 	const configHeaders: readonly Header[] = request.config?.customHeaders ?? [];
-	const requestHeaders: readonly Header[] = Object.entries(request.headers ?? {}).map<Header>(([name, value]) => ({
-		name,
-		value: value?.toString(),
-	}));
+	// headers explicitly set to `undefined` are skipped, otherwise they would be sent as the string "undefined"
+	const requestHeaders: readonly Header[] = Object.entries(request.headers ?? {}).flatMap<Header>(([name, value]) =>
+		value === undefined || value === null ? [] : [{ name, value: value.toString() }],
+	);
 
 	return [...configHeaders, ...requestHeaders];
 }
 
 function getAuthorizationHeaders(config: DeliveryClientConfig): readonly Header[] {
-	return config.apiMode === "preview" || config.apiMode === "secure" || !config.apiMode
-		? [{ name: "Authorization" satisfies KnownHeaderName, value: `Bearer ${config.deliveryApiKey}` }]
-		: [];
+	// The API key is optional in custom (proxy) mode, so the header is only sent when a key is present.
+	const apiKey = config.apiMode === "public" ? undefined : config.deliveryApiKey;
+	return apiKey ? [{ name: "Authorization" satisfies KnownHeaderName, value: `Bearer ${apiKey}` }] : [];
 }

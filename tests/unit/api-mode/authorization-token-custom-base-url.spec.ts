@@ -33,4 +33,21 @@ describe("Authorization token in custom mode", () => {
 		const authorizationHeader = requestHeaders.find((header) => header.name === ("Authorization" satisfies KnownHeaderName));
 		expect(authorizationHeader?.value).toEqual(`Bearer ${secureApiKey}`);
 	});
+
+	it("does not include an authorization header when custom base url is used without deliveryApiKey", () => {
+		const headersWithoutKey: readonly Header[] =
+			createDeliveryClient({
+				environmentId: unitEnvironmentId,
+				baseUrl: {
+					host: "domain.com",
+					protocol: "https",
+				},
+			})
+				.listContentItems()
+				.inspect()
+				.data?.requestHeaders.filter(isDefined) ?? [];
+
+		const authorizationHeader = headersWithoutKey.find((header) => header.name === ("Authorization" satisfies KnownHeaderName));
+		expect(authorizationHeader).toBeUndefined();
+	});
 });

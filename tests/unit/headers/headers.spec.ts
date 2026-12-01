@@ -78,6 +78,27 @@ describe("Bypass CDN Cache Header", async () => {
 	});
 });
 
+describe("Bypass CDN Cache Header - when explicitly set to undefined", async () => {
+	afterEach(() => {
+		vi.resetAllMocks();
+	});
+
+	stubFetchWithJsonResponse({
+		jsonResponse: {},
+		statusCode: 200,
+		continuationToken: "x",
+	});
+
+	const requestHeaders = await captureRequestHeaders({ headers: { "X-KC-Wait-For-Loading-New-Content": undefined } });
+
+	it("is not sent to the API", () => {
+		const bypassCdnCacheHeader = requestHeaders.find(
+			(header) => header.name === ("X-KC-Wait-For-Loading-New-Content" satisfies WaitForLoadingNewContentHeaderName),
+		);
+		expect(bypassCdnCacheHeader).toBeUndefined();
+	});
+});
+
 describe("Extra Request Headers", async () => {
 	const extraHeader: Header = { name: "X-Extra-Header", value: "extra" };
 

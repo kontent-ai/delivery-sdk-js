@@ -8,7 +8,7 @@ export type DeliveryRequest<
 > = {
 	readonly config?: DeliveryRequestConfig<TPayload>;
 	readonly headers?: {
-		readonly "X-KC-Wait-For-Loading-New-Content"?: boolean;
+		readonly "X-KC-Wait-For-Loading-New-Content"?: boolean | undefined;
 	};
 } & (readonly [TQuery] extends readonly [never] ? object : { readonly query?: TQuery }) &
 	(readonly [TFilters] extends readonly [never] ? object : { readonly filters?: TFilters });
@@ -32,7 +32,7 @@ export type DeliveryRequestWithTokenPaging<
 	TFilters extends readonly Filter<string, string>[],
 > = DeliveryRequest<TPayload, TQuery, TFilters> & {
 	readonly headers?: {
-		readonly "X-Continuation"?: string;
+		readonly "X-Continuation"?: string | undefined;
 	};
 };
 
