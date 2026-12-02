@@ -21,10 +21,10 @@ minimumReleaseAgeExclude:
     - "@vitest/spy@4.1.9 || 5.0.5"
     - "@vitest/utils@4.1.9"
     - vitest@4.1.9 || 5.0.5
-    - "@kontent-ai/core-sdk@12.0.0-preview.45 || 12.0.0-preview.46 || 12.0.0-preview.47 || 12.0.0-preview.48 || 12.0.0-preview.49"
+    - "@kontent-ai/core-sdk@12.0.0-preview.45 || 12.0.0-preview.46 || 12.0.0-preview.47 || 12.0.0-preview.48 || 12.0.0-preview.49 || 12.0.0-preview.50"
     - "@zod/mini@4.6.6"
     - "@kontent-ai/oxlint-config@0.0.1 || 0.0.4"
-    - knip@6.42.0 || 6.42.1
+    - knip@6.42.0 || 6.42.1 || 6.50.0
     - "@oxlint/binding-android-arm-eabi@1.89.0 || 1.94.0"
     - "@oxlint/binding-android-arm64@1.89.0 || 1.94.0"
     - "@oxlint/binding-darwin-arm64@1.89.0 || 1.94.0"
@@ -56,3 +56,4 @@ minimumReleaseAgeExclude:
     - "@biomejs/cli-linux-x64@2.6.8"
     - "@biomejs/cli-win32-arm64@2.6.8"
     - "@biomejs/cli-win32-x64@2.6.8"
+    - globster@1.0.0

@@ -67,23 +67,23 @@
 		"publish:prerelease": "npm publish --tag prerelease"
 	},
 	"dependencies": {
-		"@kontent-ai/core-sdk": "^12.0.0-preview.49",
+		"@kontent-ai/core-sdk": "^12.0.0-preview.50",
 		"@standard-schema/spec": "^1.1.0",
 		"@zod/mini": "^4",
 		"ts-pattern": "^5"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.8",
+		"@biomejs/biome": "2.6.9",
 		"@kontent-ai/biome-config": "0.7.3",
 		"@kontent-ai/oxlint-config": "0.0.4",
-		"@types/node": "26.6.6",
-		"@vitest/coverage-v8": "5.1.0",
+		"@types/node": "26.6.11",
+		"@vitest/coverage-v8": "5.1.2",
 		"esbuild": "0.28.2",
-		"knip": "6.45.1",
-		"oxlint": "1.94.0",
-		"oxlint-tsgolint": "7.0.2007",
+		"knip": "6.50.0",
+		"oxlint": "1.96.0",
+		"oxlint-tsgolint": "7.0.2009",
 		"tsx": "4.23.15",
 		"typescript": "7.0.2",
-		"vitest": "5.1.0"
+		"vitest": "5.1.2"
 	}
 }
