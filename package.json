@@ -36,6 +36,7 @@
         "release:major": "npm run lint:check && standard-version --release-as major",
         "release:major:beta": "npm run lint:check && standard-version --prerelease --release-as major",
         "release:beta": "standard-version --prerelease",
+        "release:legacy": "standard-version --legacy",
         "lint:check": "npx eslint lib",
         "test:browser": "karma start karma.conf.js",
         "test:gh-actions": "karma start karma-gh-actions.conf.js",
