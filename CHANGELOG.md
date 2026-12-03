@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [16.4.9](https://github.com/kontent-ai/delivery-sdk-js/compare/v16.4.8...v16.4.9) (2026-12-03)
+
 ### [16.4.8](https://github.com/kontent-ai/delivery-sdk-js/compare/v16.4.7...v16.4.8) (2026-09-21)
 
 ### [16.4.7](https://github.com/kontent-ai/delivery-sdk-js/compare/v16.4.6...v16.4.7) (2026-08-18)
