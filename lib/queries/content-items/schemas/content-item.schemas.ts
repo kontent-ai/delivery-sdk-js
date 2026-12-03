@@ -28,6 +28,11 @@ const baseContentItemSystemSchema = <TSchema extends DeliveryClientSchema>() =>
 		workflow_step: codenameOf<WorkflowStepCodenameOf<TSchema>>(),
 	});
 
+const contentItemSystemObjectSchema = <TSchema extends DeliveryClientSchema>() =>
+	z.extend(baseContentItemSystemSchema<TSchema>(), {
+		sitemap_locations: z.readonly(z.array(z.string())),
+	});
+
 export const contentItemSchema = <TSchema extends DeliveryClientSchema>() =>
 	z.readonly(
 		z.object({
@@ -36,27 +41,14 @@ export const contentItemSchema = <TSchema extends DeliveryClientSchema>() =>
 		}),
 	);
 
+export const contentItemSystemSchema = <TSchema extends DeliveryClientSchema>() => z.readonly(contentItemSystemObjectSchema<TSchema>());
+
 export const contentItemSystemWithCodenameSchema = <
 	TSchema extends DeliveryClientSchema,
 	TTypeCodename extends ContentTypeCodenameOf<TSchema>,
 >(
 	type: TTypeCodename,
-) =>
-	z.readonly(
-		z.object({
-			...baseContentItemSystemSchema<TSchema>().shape,
-			sitemap_locations: z.readonly(z.array(z.string())),
-			type: z.literal(type),
-		}),
-	);
-
-export const contentItemSystemSchema = <TSchema extends DeliveryClientSchema>() =>
-	z.readonly(
-		z.object({
-			...baseContentItemSystemSchema<TSchema>().shape,
-			sitemap_locations: z.readonly(z.array(z.string())),
-		}),
-	);
+) => z.readonly(z.extend(contentItemSystemObjectSchema<TSchema>(), { type: z.literal(type) }));
 
 export const listContentItemsSchema = <TSchema extends DeliveryClientSchema>() =>
 	z.readonly(
@@ -75,7 +67,7 @@ export const itemsFeedSchema = <TSchema extends DeliveryClientSchema>() =>
 		}),
 	);
 
-export const itemsReferencingAssetSchema = <TSchema extends DeliveryClientSchema>() =>
+const itemsUsedInSchema = <TSchema extends DeliveryClientSchema>() =>
 	z.readonly(
 		z.object({
 			items: z.readonly(
@@ -88,18 +80,9 @@ export const itemsReferencingAssetSchema = <TSchema extends DeliveryClientSchema
 		}),
 	);
 
-export const itemsReferencingItemSchema = <TSchema extends DeliveryClientSchema>() =>
-	z.readonly(
-		z.object({
-			items: z.readonly(
-				z.array(
-					z.object({
-						system: baseContentItemSystemSchema<TSchema>(),
-					}),
-				),
-			),
-		}),
-	);
+export const itemsReferencingAssetSchema = itemsUsedInSchema;
+
+export const itemsReferencingItemSchema = itemsUsedInSchema;
 
 export const fetchContentItemSchema = <TSchema extends DeliveryClientSchema>() =>
 	z.readonly(

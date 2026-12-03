@@ -1,4 +1,4 @@
-import { isDefined, type JsonValue, type SchemaInput } from "@kontent-ai/core-sdk";
+import { isDefined, type JsonValue, type QueryResponse, type SchemaInput } from "@kontent-ai/core-sdk";
 import type { DeliveryClientSchema } from "../models/core.models.js";
 import type { Filter } from "../models/filter.models.js";
 import type { ContentItemPayload, ContentItemPayloadExtended } from "../queries/content-items/models/content-item.models.js";
@@ -20,7 +20,7 @@ export function extendItemInPlace<TSchema extends DeliveryClientSchema>(
 	}
 }
 
-export function extendItemsInPlace<TSchema extends DeliveryClientSchema>(
+function extendItemsInPlace<TSchema extends DeliveryClientSchema>(
 	items: readonly ContentItemPayload<TSchema>[],
 	allItems: Readonly<Record<string, ContentItemPayload<TSchema> | undefined>>,
 ): asserts items is readonly ContentItemPayloadExtended<TSchema>[] {
@@ -62,6 +62,40 @@ export function joinItems<TSchema extends DeliveryClientSchema>({
 	return joinedItems;
 }
 
+/**
+ * Resolves linked items across all pages of an item listing (items + modular content) in place.
+ *
+ * The returned responses are the same objects, typed with the item models supplied by the consumer. Like `asTypedItem`,
+ * this is a type-level assertion only.
+ */
+export function extendItemListResponsesInPlace<
+	TSchema extends DeliveryClientSchema,
+	TExtendedPayload extends ItemListPayloadExtended<TSchema>,
+	TMeta,
+>(responses: readonly QueryResponse<ItemListPayload<TSchema>, TMeta>[]): readonly QueryResponse<TExtendedPayload, TMeta>[] {
+	const allItems = joinItems({
+		items: responses.flatMap((m) => m.payload.items),
+		modularContent: responses.map((m) => m.payload.modular_content),
+	});
+
+	for (const { payload } of responses) {
+		extendItemsInPlace(payload.items, allItems);
+		extendModularContentInPlace(payload.modular_content, allItems);
+	}
+
+	return responses as readonly QueryResponse<TExtendedPayload, TMeta>[];
+}
+
+type ItemListPayload<TSchema extends DeliveryClientSchema> = JsonValue & {
+	readonly items: readonly ContentItemPayload<TSchema>[];
+	readonly modular_content: Readonly<Record<string, ContentItemPayload<TSchema> | undefined>>;
+};
+
+type ItemListPayloadExtended<TSchema extends DeliveryClientSchema> = JsonValue & {
+	readonly items: readonly ContentItemPayloadExtended<TSchema>[];
+	readonly modular_content: Readonly<Record<string, ContentItemPayloadExtended<TSchema> | undefined>>;
+};
+
 function resolveCodenamesToItems<TSchema extends DeliveryClientSchema>(
 	codenames: readonly string[],
 	allItems: Readonly<Record<string, ContentItemPayload<TSchema> | undefined>>,
@@ -99,12 +133,6 @@ function resolveExtendedElement<TSchema extends DeliveryClientSchema>(
  * This is a type-level assertion only. The Delivery API response is the source of truth and items are typed
  * by trusting that the item models match the schema of the environment.
  */
-export function asTypedItems<TSchema extends DeliveryClientSchema, TItem extends ContentItemPayloadExtended<TSchema>>(
-	items: readonly ContentItemPayloadExtended<TSchema>[],
-): readonly TItem[] {
-	return items as readonly TItem[];
-}
-
 export function asTypedItem<TSchema extends DeliveryClientSchema, TItem extends ContentItemPayloadExtended<TSchema>>(
 	item: ContentItemPayloadExtended<TSchema>,
 ): TItem {

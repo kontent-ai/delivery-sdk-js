@@ -100,7 +100,6 @@ export function fetchContentItemQuery<
 
 			return {
 				...response,
-				meta: response.meta,
 				payload: {
 					...response.payload,
 					item: asTypedItem<TSchema, TProjectedItem>(item),

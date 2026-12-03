@@ -28,10 +28,6 @@ export function addQueryParametersToUrl(
 	query: QueryParameterRecord | undefined,
 	filters: readonly Filter<string, string>[] | undefined,
 ): string {
-	if (!query && !filters) {
-		return url;
-	}
-
 	const searchParams = getUrlSearchParams(query, filters);
 
 	if (searchParams.size === 0) {

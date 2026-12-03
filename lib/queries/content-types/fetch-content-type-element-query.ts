@@ -40,7 +40,7 @@ export function fetchContentTypeElementQuery<
 	return createDeliveryFetchQuery({
 		config,
 		request,
-		schema: request?.config?.schema,
+		schema: request.config?.schema,
 		endpoint: `types/${encodeURIComponent(request.typeCodename)}/elements/${encodeURIComponent(request.elementCodename)}`,
 	});
 }

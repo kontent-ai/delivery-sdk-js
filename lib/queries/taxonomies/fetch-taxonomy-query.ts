@@ -27,7 +27,7 @@ export function fetchTaxonomyQuery<TSchema extends DeliveryClientSchema, const T
 	return createDeliveryFetchQuery({
 		config,
 		request,
-		schema: request?.config?.schema,
+		schema: request.config?.schema,
 		endpoint: `taxonomies/${encodeURIComponent(request.codename)}`,
 	});
 }

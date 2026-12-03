@@ -34,7 +34,7 @@ export function fetchContentTypeQuery<TSchema extends DeliveryClientSchema, cons
 	return createDeliveryFetchQuery({
 		config,
 		request,
-		schema: request?.config?.schema,
+		schema: request.config?.schema,
 		endpoint: `types/${encodeURIComponent(request.codename)}`,
 	});
 }

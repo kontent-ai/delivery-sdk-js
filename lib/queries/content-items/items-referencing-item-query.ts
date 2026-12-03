@@ -37,7 +37,7 @@ export function itemsReferencingItemQuery<TSchema extends DeliveryClientSchema>(
 	return createDeliveryPagedByTokenQuery({
 		config,
 		request,
-		schema: request?.config?.schema,
+		schema: request.config?.schema,
 		endpoint: `items/${encodeURIComponent(request.codename)}/used-in`,
 	});
 }

@@ -18,7 +18,10 @@ const resolvedLinkedItemSchema = z.object({
 
 const isResolvedLinkedItem = (item: unknown): boolean => resolvedLinkedItemSchema.safeParse(item).success;
 
-const multipleChoiceOptionSchema = <TCodename extends string = string>() =>
+/**
+ * A selected multiple choice option or taxonomy term.
+ */
+const nameWithCodenameSchema = <TCodename extends string = string>() =>
 	z.readonly(
 		z.object({
 			name: z.string(),
@@ -26,12 +29,13 @@ const multipleChoiceOptionSchema = <TCodename extends string = string>() =>
 		}),
 	);
 
-const taxonomyTermValueSchema = <TCodename extends string = string>() =>
+const resolvedItemsSchema = <TItem extends ContentItemPayload<DeliveryClientSchema>>() =>
 	z.readonly(
-		z.object({
-			name: z.string(),
-			codename: codenameOf<TCodename>(),
-		}),
+		z.array(
+			z.custom<TItem>(isResolvedLinkedItem, {
+				error: "Invalid referenced linked item",
+			}),
+		),
 	);
 
 const renditionSchema = z.readonly(
@@ -101,7 +105,7 @@ const baseElementSchemas = {
 	multipleChoice: z.object({
 		type: z.literal("multiple_choice"),
 		name: z.string(),
-		value: z.readonly(z.array(multipleChoiceOptionSchema())),
+		value: z.readonly(z.array(nameWithCodenameSchema())),
 	}),
 	dateTime: z.object({
 		type: z.literal("date_time"),
@@ -118,7 +122,7 @@ const baseElementSchemas = {
 		type: z.literal("taxonomy"),
 		name: z.string(),
 		taxonomy_group: z.string(),
-		value: z.readonly(z.array(taxonomyTermValueSchema())),
+		value: z.readonly(z.array(nameWithCodenameSchema())),
 	}),
 	urlSlug: z.object({
 		type: z.literal("url_slug"),
@@ -150,19 +154,13 @@ export const elementDef = {
 		z.readonly(
 			z.extend(baseElementSchemas.richText, {
 				links: z.record(z.string(), richTextLinkSchema<TLinkType>()),
-				items: z.readonly(
-					z.array(
-						z.custom<TAllowedItemTypes>(isResolvedLinkedItem, {
-							error: "Invalid referenced linked item",
-						}),
-					),
-				),
+				items: resolvedItemsSchema<TAllowedItemTypes>(),
 			}),
 		),
 	multipleChoice: <TCodename extends string = string>() =>
 		z.readonly(
 			z.extend(baseElementSchemas.multipleChoice, {
-				value: z.readonly(z.array(multipleChoiceOptionSchema<TCodename>())),
+				value: z.readonly(z.array(nameWithCodenameSchema<TCodename>())),
 			}),
 		),
 	dateTime: z.readonly(baseElementSchemas.dateTime),
@@ -171,7 +169,7 @@ export const elementDef = {
 		z.readonly(
 			z.extend(baseElementSchemas.taxonomy, {
 				taxonomy_group: codenameOf<TTaxonomyGroup>(),
-				value: z.readonly(z.array(taxonomyTermValueSchema<TCodename>())),
+				value: z.readonly(z.array(nameWithCodenameSchema<TCodename>())),
 			}),
 		),
 	urlSlug: z.readonly(baseElementSchemas.urlSlug),
@@ -179,13 +177,7 @@ export const elementDef = {
 	linkedItems: <TAllowedItemTypes extends ContentItemPayload<DeliveryClientSchema> = ContentItemPayload<DeliveryClientSchema>>() =>
 		z.readonly(
 			z.extend(baseElementSchemas.linkedItems, {
-				items: z.readonly(
-					z.array(
-						z.custom<TAllowedItemTypes>(isResolvedLinkedItem, {
-							error: "Invalid referenced linked item",
-						}),
-					),
-				),
+				items: resolvedItemsSchema<TAllowedItemTypes>(),
 			}),
 		),
 } as const;

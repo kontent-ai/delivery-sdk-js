@@ -37,7 +37,7 @@ export function itemsReferencingAssetQuery<TSchema extends DeliveryClientSchema>
 	return createDeliveryPagedByTokenQuery({
 		config,
 		request,
-		schema: request?.config?.schema,
+		schema: request.config?.schema,
 		endpoint: `assets/${encodeURIComponent(request.codename)}/used-in`,
 	});
 }

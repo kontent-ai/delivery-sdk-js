@@ -1,4 +1,4 @@
-import type { QueryResponse, SchemaInput } from "@kontent-ai/core-sdk";
+import type { SchemaInput } from "@kontent-ai/core-sdk";
 import type { ContentTypeCodenameOf, ElementCodenamesOf, LanguageCodenameOf } from "../../models/codename.models.js";
 import type { DeliveryClientConfig, DeliveryClientSchema, DeliveryMetadata, DeliveryPagedFetchQuery } from "../../models/core.models.js";
 import type {
@@ -10,15 +10,7 @@ import type {
 	WithRaw,
 } from "../../models/request.models.js";
 import type { DeliveryResponse } from "../../models/response.models.js";
-import {
-	asTypedItems,
-	asTypedModularContent,
-	asTypedPayloadSchema,
-	extendItemsInPlace,
-	extendModularContentInPlace,
-	joinItems,
-	withContentTypesFilter,
-} from "../../transforms/content-item-transforms.js";
+import { asTypedPayloadSchema, extendItemListResponsesInPlace, withContentTypesFilter } from "../../transforms/content-item-transforms.js";
 import { createDeliveryPagedByUrlQuery, transformDeliveryPagedByUrlQuery } from "../delivery-queries.js";
 import type {
 	ContentItemFilter,
@@ -132,36 +124,16 @@ export function listContentItemsQuery<
 				ContentItemOfType<ProjectedItem<TItem, TSelected, TExcluded>, TTypeCodename>
 			>
 		>(request?.config?.schema),
-		transform: (responses) => {
-			const allItems = joinItems({
-				items: responses.flatMap((m) => m.payload.items),
-				modularContent: responses.map((m) => m.payload.modular_content),
-			});
-
-			return responses.map<
-				QueryResponse<
-					ListContentItemsPayloadExtended<
-						TSchema,
-						ProjectedItem<TItem, TSelected, TExcluded>,
-						ContentItemOfType<ProjectedItem<TItem, TSelected, TExcluded>, TTypeCodename>
-					>,
-					DeliveryMetadata
-				>
-			>((m) => {
-				const { items, modular_content } = m.payload;
-				extendItemsInPlace(items, allItems);
-				extendModularContentInPlace(modular_content, allItems);
-
-				return {
-					...m,
-					payload: {
-						...m.payload,
-						items: asTypedItems<TSchema, ContentItemOfType<ProjectedItem<TItem, TSelected, TExcluded>, TTypeCodename>>(items),
-						modular_content: asTypedModularContent<TSchema, ProjectedItem<TItem, TSelected, TExcluded>>(modular_content),
-					},
-				};
-			});
-		},
+		transform: (responses) =>
+			extendItemListResponsesInPlace<
+				TSchema,
+				ListContentItemsPayloadExtended<
+					TSchema,
+					ProjectedItem<TItem, TSelected, TExcluded>,
+					ContentItemOfType<ProjectedItem<TItem, TSelected, TExcluded>, TTypeCodename>
+				>,
+				(typeof responses)[number]["meta"]
+			>(responses),
 	});
 	return { ...extendedQuery, raw: (options) => createRawQuery(options?.schema) };
 }

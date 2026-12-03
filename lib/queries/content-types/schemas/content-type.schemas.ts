@@ -11,99 +11,32 @@ const contentTypeElementOptionSchema = z.readonly(
 	}),
 );
 
+/**
+ * A content type element of the given type. Properties not listed in `shape` are kept as JSON values.
+ */
+const typeElementSchema = <const TType extends string, const TShape extends z.core.$ZodLooseShape>(type: TType, shape: TShape) =>
+	z.readonly(
+		z.catchall(
+			z.object({
+				type: z.literal(type),
+				name: z.string(),
+				...shape,
+			}),
+			jsonValueSchema,
+		),
+	);
+
 export const contentTypeAnyElementSchema = z.discriminatedUnion("type", [
-	z.readonly(
-		z.catchall(
-			z.object({
-				type: z.literal("text"),
-				name: z.string(),
-			}),
-			jsonValueSchema,
-		),
-	),
-	z.readonly(
-		z.catchall(
-			z.object({
-				type: z.literal("number"),
-				name: z.string(),
-			}),
-			jsonValueSchema,
-		),
-	),
-	z.readonly(
-		z.catchall(
-			z.object({
-				type: z.literal("rich_text"),
-				name: z.string(),
-			}),
-			jsonValueSchema,
-		),
-	),
-	z.readonly(
-		z.catchall(
-			z.object({
-				type: z.literal("multiple_choice"),
-				name: z.string(),
-				options: z.readonly(z.array(contentTypeElementOptionSchema)),
-			}),
-			jsonValueSchema,
-		),
-	),
-	z.readonly(
-		z.catchall(
-			z.object({
-				type: z.literal("date_time"),
-				name: z.string(),
-			}),
-			jsonValueSchema,
-		),
-	),
-	z.readonly(
-		z.catchall(
-			z.object({
-				type: z.literal("asset"),
-				name: z.string(),
-			}),
-			jsonValueSchema,
-		),
-	),
-	z.readonly(
-		z.catchall(
-			z.object({
-				type: z.literal("taxonomy"),
-				name: z.string(),
-				taxonomy_group: z.string(),
-			}),
-			jsonValueSchema,
-		),
-	),
-	z.readonly(
-		z.catchall(
-			z.object({
-				type: z.literal("url_slug"),
-				name: z.string(),
-			}),
-			jsonValueSchema,
-		),
-	),
-	z.readonly(
-		z.catchall(
-			z.object({
-				type: z.literal("modular_content"),
-				name: z.string(),
-			}),
-			jsonValueSchema,
-		),
-	),
-	z.readonly(
-		z.catchall(
-			z.object({
-				type: z.literal("custom"),
-				name: z.string(),
-			}),
-			jsonValueSchema,
-		),
-	),
+	typeElementSchema("text", {}),
+	typeElementSchema("number", {}),
+	typeElementSchema("rich_text", {}),
+	typeElementSchema("multiple_choice", { options: z.readonly(z.array(contentTypeElementOptionSchema)) }),
+	typeElementSchema("date_time", {}),
+	typeElementSchema("asset", {}),
+	typeElementSchema("taxonomy", { taxonomy_group: z.string() }),
+	typeElementSchema("url_slug", {}),
+	typeElementSchema("modular_content", {}),
+	typeElementSchema("custom", {}),
 ]);
 
 export const contentTypeSchema = <
