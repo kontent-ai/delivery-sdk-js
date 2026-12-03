@@ -68,13 +68,12 @@
 		"publish:prerelease": "npm publish --tag prerelease"
 	},
 	"dependencies": {
-		"@kontent-ai/core-sdk": "^12.0.0-preview.50",
-		"@standard-schema/spec": "^1.1.0",
+		"@kontent-ai/core-sdk": "^12.0.0",
 		"@zod/mini": "^4.6.7",
 		"ts-pattern": "^5.9.2"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.9",
+		"@biomejs/biome": "2.6.10",
 		"@kontent-ai/biome-config": "0.7.3",
 		"@kontent-ai/oxlint-config": "0.0.4",
 		"@types/node": "26.6.11",
