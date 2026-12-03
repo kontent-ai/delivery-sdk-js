@@ -10,8 +10,6 @@ describe("contentTypes request parameter", () => {
 
 	it("adds a system.type[in] filter for listContentItems", () => {
 		const { data } = client.listContentItems({ ofContentTypes: ["movie", "actor"] }).inspect();
-		console.log(data?.url);
-
 		expect(data?.url.searchParams.get("system.type[in]")).toStrictEqual("movie,actor");
 	});
 
